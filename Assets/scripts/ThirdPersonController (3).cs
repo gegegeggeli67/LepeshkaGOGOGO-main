@@ -376,6 +376,11 @@ public class ThirdPersonController : MonoBehaviour
         bufferedJumpHadGroundGrace = false;
     }
 
+    public void SetMouseSensitivity(float value)
+    {
+        mouseSensitivity = Mathf.Clamp(value, 0.1f, 10f);
+    }
+
     private void LateUpdate()
     {
         if (cameraTransform == null)
