@@ -4,7 +4,7 @@ using UnityEngine;
 [RequireComponent(typeof(BoxCollider))]
 public sealed class JumpPad : MonoBehaviour
 {
-    [SerializeField, Min(1f)] private float launchSpeed = 8.5f;
+    [SerializeField, Min(1f)] private float launchSpeed = 16f;
     private readonly HashSet<ThirdPersonController> launchedControllers = new HashSet<ThirdPersonController>();
 
     private void Awake()
