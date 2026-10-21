@@ -108,6 +108,11 @@ public sealed class LepeshkaLevelFlow : MonoBehaviour
         BeginRespawn("Столкновение оформлено актом № 404. Повторный замер — с последней печати.");
     }
 
+    public void RespawnFromBurner()
+    {
+        BeginRespawn("Лепёшка сгорела. Пересдача — с последней контрольной печати.");
+    }
+
     public void RespawnFromFall()
     {
         BeginRespawn("Вы покинули площадку. Повторная попытка — без штрафа за семечки.");
@@ -158,6 +163,12 @@ public sealed class LepeshkaLevelFlow : MonoBehaviour
 
         Vector3 targetPosition = checkpointReached ? checkpointPosition : startPosition;
         Quaternion targetRotation = checkpointReached ? checkpointRotation : startRotation;
+        LepeshkaHeatState heatState = GetComponent<LepeshkaHeatState>();
+        if (heatState != null)
+        {
+            heatState.ResetAppearance();
+        }
+
         transform.SetPositionAndRotation(targetPosition, targetRotation);
         body.position = targetPosition;
         body.rotation = targetRotation;
