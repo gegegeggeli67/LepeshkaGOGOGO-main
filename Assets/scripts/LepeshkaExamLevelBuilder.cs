@@ -19,7 +19,7 @@ public sealed class LepeshkaExamLevelBuilder : MonoBehaviour
         PrepareExistingCourse();
         BuildStartAndCollectibles();
         BuildSafetyAndOptionalRoute();
-        BuildFanAndGuidance();
+        BuildBurnerAndGuidance();
         PlaceCheckpointAndFinish();
     }
 
@@ -87,17 +87,21 @@ public sealed class LepeshkaExamLevelBuilder : MonoBehaviour
         LepeshkaLevelSign.Create(dressingRoot, "Длинный прыжок", "ДЛИННЫЙ ПРЫЖОК\nДважды быстро нажми Space\nДождись приземления", new Vector3(1.12f, 19.9f, 21.0f), Quaternion.identity);
     }
 
-    private void BuildFanAndGuidance()
+    private void BuildBurnerAndGuidance()
     {
-        CreateHint("Предупреждение вентилятора", new Vector3(1.15f, 18.9f, 6.65f), new Vector3(3.6f, 1.7f, 1.4f), "Жёлтый — готовься. Красный — держись. Зелёный — проезжай.");
-        LepeshkaLevelSign.Create(dressingRoot, "Проверка сквозняка", "ИНСПЕКТОРСКИЙ ВЕТЕР\nЖёлтый — готовься\nКрасный — сквозняк\nЗелёный — проезжай", new Vector3(-1.3f, 19.9f, 6.3f), Quaternion.identity);
+        CreateHint("Предупреждение горелки", new Vector3(1.15f, 19.0f, 6.65f), new Vector3(3.6f, 1.7f, 1.4f), "Пламя постепенно поджаривает лепёшку. Не задерживайся над огнём.");
+        LepeshkaLevelSign.Create(dressingRoot, "Проверка румяности", "ГАЗОВАЯ ГОРЕЛКА\nПересекай быстро\nОтъедь от огня, чтобы остыть", new Vector3(-1.3f, 19.9f, 6.3f), Quaternion.identity);
 
-        GameObject fan = new GameObject("Вентилятор инспектора — циклический поток");
-        fan.transform.SetParent(dressingRoot, false);
-        fan.transform.position = new Vector3(1.15f, 18.32f, 5.15f);
-        BoxCollider windZone = fan.AddComponent<BoxCollider>();
-        windZone.size = new Vector3(6.2f, 1.8f, 2.7f);
-        InspectorFan fanLogic = fan.AddComponent<InspectorFan>();
+        GameObject burner = new GameObject("Газовая горелка — испытание на румяность");
+        burner.transform.SetParent(dressingRoot, false);
+        burner.transform.position = new Vector3(1.15f, 18.32f, 5.15f);
+        CapsuleCollider fireZone = burner.AddComponent<CapsuleCollider>();
+        fireZone.isTrigger = true;
+        fireZone.direction = 1;
+        fireZone.center = new Vector3(0f, 1.05f, 0f);
+        fireZone.height = 2.3f;
+        fireZone.radius = 0.82f;
+        burner.AddComponent<GasBurner>();
 
         // Long-jump instructions are also shown on the HUD as the player reaches the takeoff.
         CreateHint("Пауза перед финальной печатью", new Vector3(1.12f, 18.95f, -0.05f), new Vector3(2.8f, 1.6f, 0.7f), "Контрольная печать впереди. Дальше — финальный прыжок.");
