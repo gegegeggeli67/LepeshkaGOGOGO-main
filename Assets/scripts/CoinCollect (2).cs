@@ -14,6 +14,7 @@ public class CoinCollect : MonoBehaviour
         {
             Destroy(other.gameObject);
             coinsCollected++;
+            GameProgress.AddCoins(1);
             
             effect.transform.position = other.transform.position;
             effect.Play();
