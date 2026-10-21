@@ -179,7 +179,7 @@ public sealed class LepeshkaMenu : MonoBehaviour
 
     private void BuildMainPage(Transform page)
     {
-        CreateText(page, "МЯГКО. РУМЯНО. НЕУДЕРЖИМО.",
+        CreateText(page, "МЯГКО. РУМЯНО. ПО ПРОТОКОЛУ.",
             new Vector2(0.09f, 0.88f), new Vector2(0.92f, 0.95f),
             16, CaramelBright, TextAnchor.MiddleLeft, FontStyle.Bold);
 
@@ -189,7 +189,7 @@ public sealed class LepeshkaMenu : MonoBehaviour
         title.lineSpacing = 0.9f;
         title.gameObject.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.35f);
 
-        CreateText(page, "Большое приключение начинается с одного прыжка.",
+        CreateText(page, "Экзамен начинается с прыжка. Отказ фиксируется комиссией.",
             new Vector2(0.09f, 0.64f), new Vector2(0.92f, 0.70f),
             17, MutedCream, TextAnchor.MiddleLeft);
 
@@ -206,7 +206,7 @@ public sealed class LepeshkaMenu : MonoBehaviour
             new Vector2(0.09f, 0.195f), new Vector2(0.91f, 0.285f),
             ExitGame, false, 19);
 
-        walletText = CreateText(page, "СЕМЕНА  0",
+        walletText = CreateText(page, "СЕМЕЧКИ  0",
             new Vector2(0.09f, 0.075f), new Vector2(0.91f, 0.15f),
             16, CaramelBright, TextAnchor.MiddleLeft, FontStyle.Bold);
 
@@ -643,7 +643,7 @@ public sealed class LepeshkaMenu : MonoBehaviour
         skinNameText.text = skin.DisplayName;
         skinDescriptionText.text = skin.Description;
         skinMetaText.text = skin.Rarity;
-        walletText.text = "СЕМЕНА  " + GameProgress.TotalCoins;
+        walletText.text = "СЕМЕЧКИ  " + GameProgress.TotalCoins;
 
         if (previewApplier != null)
             previewApplier.Apply(skin);
