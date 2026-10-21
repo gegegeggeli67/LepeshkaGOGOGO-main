@@ -40,10 +40,13 @@ public class ThirdPersonController : MonoBehaviour
 
     private Rigidbody rb;
     private Collider bodyCollider;
+    private Quaternion visualStartLocalRotation = Quaternion.identity;
 
     private float cameraYaw;
     private float cameraPitch = 15f;
     private Vector3 moveDirection;
+    private Vector3 externalAcceleration;
+    private Vector3 windVelocity;
 
     private bool isGrounded;
     private bool jumpUsed;
@@ -67,6 +70,11 @@ public class ThirdPersonController : MonoBehaviour
     {
         rb = GetComponent<Rigidbody>();
         bodyCollider = FindBodyCollider();
+
+        if (visualRoot != null)
+        {
+            visualStartLocalRotation = visualRoot.localRotation;
+        }
 
         if (bodyCollider == null)
         {
@@ -220,7 +228,16 @@ public class ThirdPersonController : MonoBehaviour
     {
         Vector3 velocity = rb.linearVelocity;
         Vector3 horizontalVelocity = new Vector3(velocity.x, 0f, velocity.z);
-        Vector3 targetVelocity = moveDirection * moveSpeed;
+
+        // Model the fan as a small horizontal drift included in the movement target.
+        // The player can steer against it, and it fades quickly after leaving the airflow.
+        windVelocity += Vector3.ProjectOnPlane(externalAcceleration, Vector3.up) * Time.fixedDeltaTime;
+        externalAcceleration = Vector3.zero;
+        windVelocity = Vector3.MoveTowards(windVelocity, Vector3.zero, 2.2f * Time.fixedDeltaTime);
+        windVelocity = Vector3.ClampMagnitude(windVelocity, 1.8f);
+
+        Vector3 targetVelocity = moveDirection * moveSpeed + windVelocity;
+        targetVelocity = Vector3.ClampMagnitude(targetVelocity, moveSpeed + 1.6f);
         float control = isGrounded ? 1f : airControl;
         float rate = moveDirection.sqrMagnitude > 0.001f ? acceleration : deceleration;
 
@@ -233,6 +250,29 @@ public class ThirdPersonController : MonoBehaviour
         rb.linearVelocity = new Vector3(horizontalVelocity.x, velocity.y, horizontalVelocity.z);
     }
 
+    public void AddExternalAcceleration(Vector3 acceleration)
+    {
+        externalAcceleration = Vector3.ClampMagnitude(
+            externalAcceleration + Vector3.ProjectOnPlane(acceleration, Vector3.up),
+            8f
+        );
+    }
+
+    public void LaunchFromSpring(float verticalSpeed)
+    {
+        if (rb == null || verticalSpeed <= 0f)
+        {
+            return;
+        }
+
+        Vector3 velocity = rb.linearVelocity;
+        velocity.y = Mathf.Max(velocity.y, verticalSpeed);
+        rb.linearVelocity = velocity;
+        jumpUsed = true;
+        coyoteTimer = 0f;
+        waitingForSecondTap = false;
+        ClearBufferedJump();
+    }
     private void ApplyTurning()
     {
         if (moveDirection.sqrMagnitude <= 0.001f)
@@ -396,12 +436,51 @@ public class ThirdPersonController : MonoBehaviour
         cameraTransform.rotation = rotation;
     }
 
+    public bool IsGrounded => isGrounded;
+
+    public void ResetAfterRespawn(Vector3 position, Quaternion rotation)
+    {
+        if (rb == null)
+        {
+            rb = GetComponent<Rigidbody>();
+        }
+
+        rb.position = position;
+        rb.rotation = rotation;
+        rb.linearVelocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
+        transform.SetPositionAndRotation(position, rotation);
+
+        if (visualRoot != null)
+        {
+            visualRoot.localRotation = visualStartLocalRotation;
+        }
+
+        moveDirection = Vector3.zero;
+        externalAcceleration = Vector3.zero;
+        windVelocity = Vector3.zero;
+        isGrounded = true;
+        jumpUsed = false;
+        coyoteTimer = coyoteTime;
+        waitingForSecondTap = false;
+        ClearBufferedJump();
+    }
+
     private void OnCollisionEnter(Collision collision)
     {
-        // String comparison avoids Unity's undefined-tag exception until the tag is created.
-        if (collision.gameObject.tag == obstacleTag)
+        if (collision.gameObject.CompareTag(obstacleTag))
         {
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            LepeshkaLevelFlow levelFlow = GetComponent<LepeshkaLevelFlow>();
+            if (levelFlow != null)
+            {
+                levelFlow.RespawnFromObstacle();
+            }
+            else
+            {
+                SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            }
         }
     }
 }
+
+
